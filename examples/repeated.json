@@ -1,0 +1,29 @@
+{
+  "product": "Demo headphones",
+  "filters": [
+    "most recent"
+  ],
+  "reviews": [
+    {
+      "id": "a",
+      "language": "en",
+      "stars": 5,
+      "date": "2026-02-01",
+      "text": "The battery lasted through my entire train journey without charging."
+    },
+    {
+      "id": "b",
+      "language": "en",
+      "stars": 5,
+      "date": "2026-02-02",
+      "text": "The battery lasted through my entire train journey without charging!"
+    },
+    {
+      "id": "c",
+      "language": "en",
+      "stars": 3,
+      "date": "2026-02-10",
+      "text": "The headband felt tight after an hour of use."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+.venv/
+data/
+artifacts/
+*.log
+__pycache__/
+.pytest_cache/
+
+.ruff_cache/
+.env
+.env.*
+*.pem
+*.key
+*.joblib
+*.safetensors
+*.onnx
+DATASET_AUTHORS_EMAIL.md
+REVIEWER_RECRUITMENT.md

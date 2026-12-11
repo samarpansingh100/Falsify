@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "Falsify",
+  "version": "0.1.0",
+  "description": "Explore wording and timing patterns in reviews loaded on Amazon India.",
+  "action": {
+    "default_title": "Open Falsify"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.amazon.in/*"
+      ],
+      "js": [
+        "analysis.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "glass.css"
+      ],
+      "matches": [
+        "https://www.amazon.in/*"
+      ]
+    }
+  ]
+}

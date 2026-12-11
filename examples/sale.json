@@ -1,0 +1,26 @@
+{
+  "product": "Demo sale",
+  "filters": [
+    "sale week"
+  ],
+  "reviews": [
+    {
+      "id": "0",
+      "language": "en",
+      "date": "2026-04-01",
+      "text": "The zip broke after the first wash"
+    },
+    {
+      "id": "1",
+      "language": "en",
+      "date": "2026-04-01",
+      "text": "I bought the blue one during the sale"
+    },
+    {
+      "id": "2",
+      "language": "en",
+      "date": "2026-04-01",
+      "text": "Fits perfectly but the sleeves are quite long"
+    }
+  ]
+}

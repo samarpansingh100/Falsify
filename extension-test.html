@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Falsify browser fixture</title></head><body>
+<h1 id="productTitle">Fixture headphones</h1>
+<section id="customer-reviews">
+<div id="r1" data-hook="review"><p data-hook="review-body">The battery lasted through my entire train journey without charging.</p><span data-hook="review-date">Reviewed in India on 1 February 2026</span></div>
+<div id="r2" data-hook="review"><p data-hook="review-body">The battery lasted through my entire train journey without charging!</p><span data-hook="review-date">Reviewed in India on 2 February 2026</span></div>
+<div id="r3" data-hook="review"><p data-hook="review-body">The headband felt tight after an hour of use.</p><span data-hook="review-date">Reviewed in India on 10 February 2026</span></div>
+</section>
+<script>
+let action, shadow;
+window.chrome.runtime={getURL:path=>'extension/'+path,onMessage:{addListener:fn=>action=fn}};
+const attach=Element.prototype.attachShadow;
+Element.prototype.attachShadow=function(options) {return shadow=attach.call(this,options);};
+</script>
+<script src="extension/analysis.js"></script><script src="extension/content.js"></script>
+<script>
+
+const assert=(ok,label)=>{if(!ok)throw Error(label);};
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const until=async predicate=>{
+  for(let i=0;i<48;i++) { if(predicate())return; await wait(25); }
+  throw Error('Motion did not settle');
+};
+setTimeout(async()=>{
+ try {
+  const q=s=>shadow.querySelector(s);
+  const dialog=q('dialog'), widget=q('.widget'), reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  assert(!widget.hidden && q('.count').textContent==='3','widget count');
+  assert(widget.offsetWidth<=160 && widget.offsetHeight<=160,'widget dimensions');
+  assert(matchMedia('(prefers-reduced-transparency: reduce), (prefers-contrast: more)').matches ||
+    !CSS.supports('backdrop-filter','blur(1px)') ||
+    getComputedStyle(widget).backdropFilter.includes('blur(24px)'),'live backdrop blur');
+  q('.open').click();
+  assert(dialog.open && shadow.activeElement.textContent==='Close','dialog focus');
+  assert(q('.coverage').textContent.includes('3 loaded reviews'),'matching coverage');
+  assert(q('.grid').textContent.includes('2 of 3 eligible'),'wording match');
+  if(!reduced){
+    assert(dialog.style.getPropertyValue('--morph-clip').startsWith('inset('),'anchored clip');
+    assert(getComputedStyle(dialog).transform==='none','report text is not scaled');
+    dialog.dispatchEvent(new Event('cancel',{cancelable:true}));
+    assert(dialog.open,'spring close stays open until settled');
+    action('falsify-open');
+    assert(dialog.open,'toolbar interrupts the close');
+    await until(()=>!dialog.style.getPropertyValue('--morph-clip'));
+    assert(dialog.open,'interrupted close settles open');
+  }
+  q('[data-focus-key="group-r1"]').click();
+  assert(q('.details').querySelectorAll('article').length===2,'wording evidence');
+  q('[data-focus-key="review-0"]').click();
+  assert(!dialog.open && document.activeElement.id==='r1','jump and focus');
+  q('.dismiss').click();
+  assert(widget.hidden,'dismiss');
+  action('falsify-open');
+  assert(dialog.open,'toolbar reopen');
+  document.querySelector('#r3').remove();
+  await until(()=>q('.coverage').textContent.includes('2 loaded reviews'));
+  dialog.dispatchEvent(new Event('cancel',{cancelable:true}));
+  await until(()=>!dialog.open);
+  assert(shadow.activeElement===q('.open'),'Escape and restore focus');
+  document.body.dataset.testResult='pass';
+ } catch(e) {document.body.dataset.testResult='fail: '+e.message;}
+},200);
+
+</script></body></html>
